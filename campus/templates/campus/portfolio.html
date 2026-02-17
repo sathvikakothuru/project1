@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.first_name }}'s Portfolio - Campus Connect{% endblock %}
+
+{% block content %}
+<style>
+    .portfolio-header {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .profile-img-large {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid white;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-title {
+        position: relative;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 50px;
+        height: 4px;
+        background: #fff;
+        border-radius: 2px;
+    }
+
+    .skill-badge {
+        padding: 10px 20px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        margin: 5px;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .skill-badge:hover {
+        background: white;
+        color: #444;
+        transform: scale(1.05);
+    }
+
+    .portfolio-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        transition: transform 0.3s ease;
+    }
+
+    .portfolio-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="portfolio-header text-center text-white">
+    {% if profile_user.profile_photo %}
+    <img src="{{ profile_user.profile_photo.url }}" class="profile-img-large mb-4">
+    {% else %}
+    <div class="profile-img-large bg-secondary d-flex align-items-center justify-content-center mx-auto mb-4">
+        <h1 class="display-1 text-white">{{ profile_user.first_name|first }}</h1>
+    </div>
+    {% endif %}
+    <h1 class="display-4 fw-bold">{{ profile_user.first_name }}</h1>
+    <p class="lead mb-2">{{ profile_user.department }} | {{ profile_user.year_of_study|default:"Student" }}</p>
+    <p class="opacity-75"><i class="bi bi-person-badge"></i> Roll No: {{ profile_user.roll_number }}</p>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        {% if profile_user.email %}
+        <a href="mailto:{{ profile_user.email }}" class="btn btn-light rounded-pill px-4"><i class="bi bi-envelope"></i>
+            Contact</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Skills & Certifications -->
+    <div class="col-lg-4">
+        <div class="card glass-card mb-4 p-4 text-white">
+            <h4 class="section-title">🚀 Skills</h4>
+            <div>
+                {% for skill in skills %}
+                <span class="skill-badge">{{ skill.name }}</span>
+                {% empty %}
+                <p class="text-muted">No skills shared.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card glass-card mb-4 p-4 text-white">
+            <h4 class="section-title">🏆 Certifications</h4>
+            {% for cert in certifications %}
+            <div class="portfolio-card p-3 mb-3">
+                <h6 class="mb-1">{{ cert.title }}</h6>
+                <small class="d-block opacity-75">{{ cert.issuing_organization }}</small>
+                <small class="d-block opacity-50">{{ cert.date_issued|date:"M Y" }}</small>
+                <a href="{{ cert.certificate_file.url }}" class="btn btn-sm btn-light mt-2" download>
+                    <i class="bi bi-download"></i> Download
+                </a>
+            </div>
+            {% empty %}
+            <p class="text-muted">No certifications added.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card glass-card mb-4 p-4 text-white">
+            <h4 class="section-title">🏢 Clubs</h4>
+            {% for club in clubs %}
+            <div class="portfolio-card p-3 mb-2 d-flex align-items-center gap-3">
+                {% if club.image %}
+                <img src="{{ club.image.url }}" width="40" height="40" class="rounded">
+                {% else %}
+                <div class="bg-secondary rounded text-center" style="width: 40px; height: 40px; line-height: 40px;">
+                    <i class="bi bi-people"></i>
+                </div>
+                {% endif %}
+                <span>{{ club.name }}</span>
+            </div>
+            {% empty %}
+            <p class="text-muted">Not joining any clubs.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Right Column: Projects & Achievements -->
+    <div class="col-lg-8">
+        <div class="card glass-card mb-4 p-4 text-white">
+            <h4 class="section-title">📂 Projects</h4>
+            <div class="row">
+                {% for project in projects %}
+                <div class="col-md-6 mb-4">
+                    <div class="portfolio-card h-100 p-0 overflow-hidden">
+                        {% if project.image %}
+                        <img src="{{ project.image.url }}" class="w-100" style="height: 160px; object-fit: cover;">
+                        {% endif %}
+                        <div class="p-3">
+                            <h5 class="mb-2">{{ project.title }}</h5>
+                            <p class="small opacity-75">{{ project.description }}</p>
+                            {% if project.link %}
+                            <a href="{{ project.link }}" target="_blank"
+                                class="text-white text-decoration-none border-bottom border-white small">
+                                <i class="bi bi-link-45deg"></i> View Project
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 py-4">
+                    <p class="text-muted">No projects showcased yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card glass-card mb-4 p-4 text-white">
+            <h4 class="section-title">🎖️ Achievements</h4>
+            {% for achievement in achievements %}
+            <div class="portfolio-card p-4 mb-3 border-start border-4 border-light">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="mb-0">{{ achievement.title }}</h5>
+                    <small class="opacity-50 text-nowrap ms-2">{{ achievement.date_earned|date:"Y" }}</small>
+                </div>
+                <p class="mb-0 opacity-75">{{ achievement.description }}</p>
+            </div>
+            {% empty %}
+            <p class="text-muted">No achievements listed.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

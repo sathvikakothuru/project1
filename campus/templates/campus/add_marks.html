@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Add Marks - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-primary">📝 Add Student Marks</h2>
+        <p class="text-muted">Search for students and enter their exam marks</p>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Search Student</h5>
+                <div class="row g-3">
+                    <div class="col-md-10">
+                        <input type="text" id="studentSearch" class="form-control"
+                            placeholder="Search by name or roll number..." onkeyup="filterStudents()">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-secondary w-100" onclick="clearSearch()">Clear</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Marks Entry Form -->
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card glass-card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Student *</label>
+                        <select name="student" id="studentSelect" class="form-select" required>
+                            <option value="">Select Student</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}"
+                                data-name="{{ student.get_full_name|default:student.username }}"
+                                data-roll="{{ student.roll_number }}">
+                                {{ student.roll_number }} - {{ student.get_full_name|default:student.username }} ({{
+                                student.department }} - {{ student.section }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Subject *</label>
+                            <select name="subject" class="form-select" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject }}">{{ subject }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Exam Type *</label>
+                            <select name="exam_type" class="form-select" required>
+                                <option value="">Select Exam Type</option>
+                                {% for value, label in exam_types %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Marks Obtained *</label>
+                            <input type="number" name="marks_obtained" class="form-control" step="0.01" min="0"
+                                required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Maximum Marks *</label>
+                            <input type="number" name="max_marks" class="form-control" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date *</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks (Optional)</label>
+                        <textarea name="remarks" class="form-control" rows="3"
+                            placeholder="Any additional comments..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Add Marks
+                        </button>
+                        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Students
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterStudents() {
+        const searchInput = document.getElementById('studentSearch').value.toLowerCase();
+        const select = document.getElementById('studentSelect');
+        const options = select.getElementsByTagName('option');
+
+        for (let i = 1; i < options.length; i++) {
+            const option = options[i];
+            const name = option.getAttribute('data-name').toLowerCase();
+            const roll = option.getAttribute('data-roll').toLowerCase();
+            const text = option.textContent.toLowerCase();
+
+            if (name.includes(searchInput) || roll.includes(searchInput) || text.includes(searchInput)) {
+                option.style.display = '';
+            } else {
+                option.style.display = 'none';
+            }
+        }
+
+        // Auto-select if only one option is visible
+        let visibleCount = 0;
+        let lastVisible = null;
+        for (let i = 1; i < options.length; i++) {
+            if (options[i].style.display !== 'none') {
+                visibleCount++;
+                lastVisible = options[i];
+            }
+        }
+
+        if (visibleCount === 1 && lastVisible) {
+            select.value = lastVisible.value;
+        }
+    }
+
+    function clearSearch() {
+        document.getElementById('studentSearch').value = '';
+        const select = document.getElementById('studentSelect');
+        const options = select.getElementsByTagName('option');
+
+        for (let i = 1; i < options.length; i++) {
+            options[i].style.display = '';
+        }
+
+        select.value = '';
+    }
+</script>
+{% endblock %}

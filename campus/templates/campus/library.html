@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Library - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">📚 Digital Library</h2>
+
+    <div class="card glass-card">
+        <div class="card-body">
+            {% if books_by_subject %}
+            {% for subject, books in books_by_subject.items %}
+            <div class="mb-5">
+                <h4 class="text-primary mb-3">{{ subject }}</h4>
+                <div class="row">
+                    {% for book in books %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" class="card-img-top" alt="{{ book.title }}"
+                                style="height: 250px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                                style="height: 250px;">
+                                <i class="fas fa-book fa-5x text-white"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ book.title }}</h5>
+                                <p class="card-text text-muted">by {{ book.author }}</p>
+                                <p class="card-text small">{{ book.description|truncatewords:20 }}</p>
+                                <a href="{% url 'view_book_pdf' book.id %}" class="btn btn-primary btn-sm"
+                                    target="_blank">
+                                    <i class="fas fa-file-pdf"></i> View PDF
+                                </a>
+                            </div>
+                            <div class="card-footer text-muted small">
+                                Added: {{ book.added_date|date:"d M Y" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if not forloop.last %}
+            <hr>
+            {% endif %}
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-book fa-5x text-muted mb-3"></i>
+                <h4 class="text-muted">No books available yet</h4>
+                <p class="text-muted">Books will be added soon!</p>
+            </div>
+            {% endif %}
+
+            <div class="mt-4">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

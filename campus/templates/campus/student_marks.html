@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}My Marks - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-primary">📊 My Marks</h2>
+        <p class="text-muted">View your exam scores and academic performance</p>
+    </div>
+</div>
+
+<!-- Overall Statistics -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">📈 Overall Performance</h5>
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <h3 class="text-primary">{{ total_marks }}</h3>
+                        <p class="text-muted">Total Exams</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3
+                            class="{% if overall_percentage >= 75 %}text-success{% elif overall_percentage >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ overall_percentage }}%
+                        </h3>
+                        <p class="text-muted">Overall Percentage</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Subject-wise Performance -->
+{% if subject_stats %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">📚 Subject-wise Performance</h5>
+                <div class="row">
+                    {% for subject, stats in subject_stats.items %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ subject }}</h6>
+                                <p class="mb-1"><strong>Exams:</strong> {{ stats.count }}</p>
+                                <p class="mb-1"><strong>Average:</strong>
+                                    <span
+                                        class="{% if stats.percentage >= 75 %}text-success{% elif stats.percentage >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                        {{ stats.percentage|floatformat:2 }}%
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Detailed Marks History -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">📝 Detailed Marks History</h5>
+                {% if marks %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Exam Type</th>
+                                <th>Marks Obtained</th>
+                                <th>Max Marks</th>
+                                <th>Percentage</th>
+                                <th>Grade</th>
+                                <th>Faculty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mark in marks %}
+                            <tr>
+                                <td>{{ mark.date|date:"M d, Y" }}</td>
+                                <td><strong>{{ mark.subject }}</strong></td>
+                                <td>{{ mark.get_exam_type_display }}</td>
+                                <td>{{ mark.marks_obtained }}</td>
+                                <td>{{ mark.max_marks }}</td>
+                                <td>{{ mark.percentage|floatformat:2 }}%</td>
+                                <td>
+                                    <span
+                                        class="badge {% if mark.grade == 'A+' or mark.grade == 'A' %}bg-success{% elif mark.grade == 'B+' or mark.grade == 'B' %}bg-primary{% elif mark.grade == 'C' %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ mark.grade }}
+                                    </span>
+                                </td>
+                                <td>{{ mark.faculty_name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <h4 class="text-muted">📭 No Marks Recorded Yet</h4>
+                    <p class="text-muted">Your marks will appear here once your faculty enters them.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

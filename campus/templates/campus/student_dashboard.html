@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <h2 class="text-primary">Welcome, {{ user.first_name }}</h2>
+        <p class="text-muted">Manage your academic life and campus activities.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Order Food -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100 text-center p-4">
+            <h1 class="display-4 text-warning">🍔</h1>
+            <h5 class="card-title">Order Food</h5>
+            <p class="card-text">Order meals from the campus canteen.</p>
+            <a href="{% url 'food_menu' %}" class="btn btn-primary btn-sm">Order Now</a>
+        </div>
+    </div>
+    <!-- Attendance -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100 text-center p-4">
+            <h1 class="display-4 text-success">📅</h1>
+            <h5 class="card-title">Attendance</h5>
+            <p class="card-text">View your attendance records.</p>
+            <a href="{% url 'attendance' %}" class="btn btn-primary btn-sm">View Attendance</a>
+        </div>
+    </div>
+    <!-- Marks Details -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100 text-center p-4">
+            <h1 class="display-4 text-info">📊</h1>
+            <h5 class="card-title">Marks Details</h5>
+            <p class="card-text">Check your internal and external marks.</p>
+            <a href="{% url 'student_marks' %}" class="btn btn-primary btn-sm">View Marks</a>
+        </div>
+    </div>
+    <!-- Timetable -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100 text-center p-4">
+            <h1 class="display-4 text-primary">🕒</h1>
+            <h5 class="card-title">Timetable</h5>
+            <p class="card-text">View your class schedule.</p>
+            <a href="{% url 'timetable' %}" class="btn btn-primary btn-sm">View Timetable</a>
+        </div>
+    </div>
+    <!-- Library -->
+    <div class="col-md-4">
+        <div class="card glass-card h-100 text-center p-4">
+            <h1 class="display-4 text-danger">📚</h1>
+            <h5 class="card-title">Library</h5>
+            <p class="card-text">Access digital library and e-books.</p>
+            <a href="{% url 'library' %}" class="btn btn-primary btn-sm">Access Library</a>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+<!-- Projects Portfolio Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="text-primary">🚀 My Projects Portfolio</h3>
+                <p class="text-muted">Showcase your academic achievements and technical skills.</p>
+            </div>
+            <a href="{% url 'projects' %}" class="btn btn-primary">
+                Upload New Project
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    {% for project in recent_projects %}
+    <div class="col-md-4">
+        <div class="card glass-card h-100 shadow-sm">
+            {% if project.image %}
+            <img src="{{ project.image.url }}" class="card-img-top" alt="{{ project.title }}"
+                style="height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center text-white"
+                style="height: 150px; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+                <span class="display-4">🚀</span>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ project.title }}</h5>
+                <p class="card-text text-muted small">{{ project.description|truncatewords:15 }}</p>
+                {% if project.technologies_used %}
+                <div class="mb-2">
+                    <small class="text-primary"><strong>Tech:</strong> {{ project.technologies_used }}</small>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                <small class="text-muted">{{ project.date_created|date:"M d, Y" }}</small>
+                <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card glass-card p-5 text-center">
+            <h1 class="display-4 text-muted mb-3">📂</h1>
+            <h4>No projects uploaded yet</h4>
+            <p class="text-muted">Start building your portfolio by uploading your first project.</p>
+            <div class="mt-3">
+                <a href="{% url 'projects' %}" class="btn btn-primary px-4">Upload First Project</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Campus Events Section -->
+<div class="row mt-5">
+    <div class="col-md-12 mb-3">
+        <h3 class="text-primary">📅 Upcoming Campus Events</h3>
+        <p class="text-muted">Stay updated with the latest events happening on campus</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for event in upcoming_events %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card glass-card h-100 shadow-sm">
+            {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top" alt="{{ event.title }}"
+                style="height: 150px; object-fit: cover;">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center text-white"
+                style="height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <span class="display-4">📅</span>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    {% if event.is_today %}
+                    <span class="badge bg-success">Today!</span>
+                    {% else %}
+                    <span class="badge bg-primary">Upcoming</span>
+                    {% endif %}
+                </div>
+                <p class="card-text text-muted small">{{ event.description|truncatewords:15 }}</p>
+                <div class="mt-3">
+                    <p class="mb-1"><strong>📅 Date:</strong> {{ event.event_date|date:"M d, Y" }}</p>
+                    <p class="mb-1"><strong>🕒 Time:</strong> {{ event.start_time|time:"g:i A" }}</p>
+                    <p class="mb-1"><strong>📍 Location:</strong> {{ event.location }}</p>
+                    <p class="mb-1"><strong>👥 Organizer:</strong> {{ event.organizer }}</p>
+                    <p class="mb-2"><strong>💰 Fee:</strong> ₹{{ event.registration_fee }}</p>
+                    <a href="{% url 'register_for_event' event.id %}" class="btn btn-primary btn-sm w-100">Register
+                        Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-4">
+        <p class="text-muted">No upcoming events at the moment. Check back soon!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

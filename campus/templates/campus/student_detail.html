@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.get_full_name }} - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-primary">👤 Student Details</h2>
+        <p class="text-muted">Comprehensive student information and performance</p>
+    </div>
+</div>
+
+<!-- Student Info Card -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 text-center">
+                        {% if student.profile_photo %}
+                        <img src="{{ student.profile_photo.url }}" class="rounded-circle" width="100" height="100"
+                            alt="Profile">
+                        {% else %}
+                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center"
+                            style="width: 100px; height: 100px; font-size: 40px;">
+                            {{ student.first_name.0|default:student.username.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-10">
+                        <h4>{{ student.get_full_name|default:student.username }}</h4>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <strong>Roll Number:</strong><br>{{ student.roll_number }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Department:</strong><br>{{ student.department }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Section:</strong><br>{{ student.section }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Email:</strong><br>{{ student.email }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Summary -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">📊 Attendance Summary</h5>
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h3 class="text-primary">{{ total_classes }}</h3>
+                        <p class="text-muted">Total Classes</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-success">{{ present_count }}</h3>
+                        <p class="text-muted">Present</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="text-danger">{{ absent_count }}</h3>
+                        <p class="text-muted">Absent</p>
+                    </div>
+                    <div class="col-md-3">
+                        <h3 class="{% if attendance_percentage >= 75 %}text-success{% else %}text-danger{% endif %}">
+                            {{ attendance_percentage }}%
+                        </h3>
+                        <p class="text-muted">Attendance %</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Marks History -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0">📝 Marks History</h5>
+                    <button class="btn btn-info btn-sm text-white" type="button" onclick="toggleMarksHistory()">
+                        Get Mark History
+                    </button>
+                </div>
+
+                <div id="marks-history-content" class="d-none">
+                    {% if marks %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Exam Type</th>
+                                    <th>Marks</th>
+                                    <th>Percentage</th>
+                                    <th>Grade</th>
+                                    <th>Faculty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mark in marks %}
+                                <tr>
+                                    <td>{{ mark.date|date:"M d, Y" }}</td>
+                                    <td>{{ mark.subject }}</td>
+                                    <td>{{ mark.get_exam_type_display }}</td>
+                                    <td>{{ mark.marks_obtained }}/{{ mark.max_marks }}</td>
+                                    <td>{{ mark.percentage|floatformat:2 }}%</td>
+                                    <td>
+                                        <span
+                                            class="badge {% if mark.grade == 'A+' or mark.grade == 'A' %}bg-success{% elif mark.grade == 'B+' or mark.grade == 'B' %}bg-primary{% elif mark.grade == 'C' %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ mark.grade }}
+                                        </span>
+                                    </td>
+                                    <td>{{ mark.faculty_name }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted py-4">No marks recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleMarksHistory() {
+        const content = document.getElementById('marks-history-content');
+        if (content.classList.contains('d-none')) {
+            content.classList.remove('d-none');
+        } else {
+            content.classList.add('d-none');
+        }
+    }
+</script>
+
+<!-- Student Projects -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">🚀 Projects</h5>
+                {% if projects %}
+                <div class="row g-4">
+                    {% for project in projects %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm transition-hover">
+                            {% if project.image %}
+                            <img src="{{ project.image.url }}" class="card-img-top" alt="{{ project.title }}"
+                                style="height: 180px; object-fit: cover;">
+                            {% else %}
+                            <div class="d-flex align-items-center justify-content-center bg-light text-secondary"
+                                style="height: 180px;">
+                                <span class="display-4">🎨</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <h6 class="card-title fw-bold text-dark">{{ project.title }}</h6>
+                                <p class="card-text text-secondary small">
+                                    {{ project.description|truncatewords:15 }}
+                                </p>
+
+                                <div class="mb-2">
+                                    <span class="badge bg-info text-dark mb-1">{{ project.project_type }}</span>
+                                    {% if project.duration %}
+                                    <span class="badge bg-secondary mb-1">{{ project.duration }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mt-auto">
+                                    {% if project.link %}
+                                    <a href="{{ project.link }}" target="_blank"
+                                        class="btn btn-sm btn-outline-primary w-100">
+                                        View Project
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-outline-secondary w-100 disabled">
+                                        No Link
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-0 small text-muted">
+                                Posted on {{ project.date_created|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No projects submitted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="card-title mb-0">📋 Recent Attendance (Last 20 Classes)</h5>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="toggleAttendanceDetails()">
+                        Get Attendance Details
+                    </button>
+                </div>
+
+                <div id="attendance-details-content" class="d-none">
+                    {% if attendance_records %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Faculty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in attendance_records %}
+                                <tr>
+                                    <td>{{ record.date|date:"M d, Y" }}</td>
+                                    <td>{{ record.subject }}</td>
+                                    <td>
+                                        <span
+                                            class="badge {% if record.is_present %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ record.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ record.faculty_name }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted py-4">No attendance records found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleAttendanceDetails() {
+        const content = document.getElementById('attendance-details-content');
+        if (content.classList.contains('d-none')) {
+            content.classList.remove('d-none');
+        } else {
+            content.classList.add('d-none');
+        }
+    }
+</script>
+
+<!-- Skills Section -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">💡 Skills</h5>
+                {% if skills %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in skills %}
+                    <span class="badge bg-info" style="font-size: 14px; padding: 8px 12px;">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No skills added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card glass-card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">🏆 Certifications</h5>
+                {% if certifications %}
+                <ul class="list-unstyled">
+                    {% for cert in certifications %}
+                    <li class="mb-3">
+                        <strong>{{ cert.title }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            Issued by: {{ cert.issuing_organization }}
+                            {% if cert.issue_date %} | Date: {{ cert.issue_date|date:"M Y" }}{% endif %}
+                        </small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-center text-muted py-4">No certifications added yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Student List
+        </a>
+    </div>
+</div>
+{% endblock %}

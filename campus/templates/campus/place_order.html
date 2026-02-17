@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Place Order - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card glass-card shadow-lg">
+            {% if food_item.image %}
+            <img src="{{ food_item.image.url }}" class="card-img-top" alt="{{ food_item.name }}"
+                style="height: 300px; object-fit: cover;">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center"
+                style="height: 300px; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                <span class="display-1">
+                    {% if food_item.category == 'breakfast' %}🍳
+                    {% elif food_item.category == 'lunch' %}🍛
+                    {% elif food_item.category == 'snacks' %}🍕
+                    {% elif food_item.category == 'beverages' %}☕
+                    {% else %}🍽️{% endif %}
+                </span>
+            </div>
+            {% endif %}
+
+            <div class="card-body p-4">
+                <h2 class="card-title">{{ food_item.name }}</h2>
+                <p class="text-muted">{{ food_item.description }}</p>
+                <h3 class="text-success mb-4">₹{{ food_item.price }}</h3>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control" value="1" min="1" max="10" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label mb-2">Payment Method</label>
+                        <div class="card bg-light border-0">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="fs-5 me-2">📲</span>
+                                    <h5 class="mb-0">UPI (GPay / PhonePe / Paytm)</h5>
+                                </div>
+
+                                <input type="hidden" name="payment_method" value="upi">
+
+                                <div id="upi_details" class="ms-4 mb-3">
+                                    <div class="alert alert-info py-2 small">
+                                        Please scan the QR code to pay:
+                                    </div>
+                                    <div class="text-center bg-white p-2 rounded border" style="width: 150px;">
+                                        <!-- Placeholder for QR Code -->
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=merchant@upi&pn=CampusConnect&am={{ food_item.price }}&tn=Order"
+                                            alt="UPI QR Code" class="img-fluid">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100 btn-lg">Place Order</button>
+                    <a href="{% url 'food_menu' %}" class="btn btn-outline-secondary w-100 mt-2">Back to Menu</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

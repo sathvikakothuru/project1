@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Connect{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --dark-bg: #1a1c23;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8f9fc;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .sidebar {
+            min-height: calc(100vh - 56px);
+            background: #fff;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding-top: 20px;
+        }
+
+        .sidebar .nav-link {
+            color: #4e73df;
+            font-weight: 500;
+            padding: 12px 20px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fc;
+            color: #224abe;
+            padding-left: 25px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-primary {
+            background-color: #4e73df;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+        }
+
+        .btn-primary:hover {
+            background-color: #2e59d9;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Notification Styles */
+        .no-caret::after {
+            display: none !important;
+        }
+
+        .notification-dropdown-menu {
+            width: 320px;
+            border-radius: 12px;
+            margin-top: 10px !important;
+            z-index: 9999 !important;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-icon-circle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.1rem;
+        }
+
+        .dropdown-item {
+            white-space: normal !important;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% if not hide_nav %}
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">Campus Connect</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+
+                    {% if user.role == 'student' %}
+                    <!-- Notification Dropdown -->
+                    <li class="nav-item dropdown me-2">
+                        <button class="nav-link dropdown-toggle no-caret position-relative p-2 border-0 bg-transparent"
+                            type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="fs-4">🔔</span>
+                            {% if notifications %}
+                            <span
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm"
+                                style="font-size: 0.65rem; padding: 0.35em 0.65em; z-index: 10;">
+                                {{ notifications|length }}
+                            </span>
+                            {% endif %}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-0 notification-dropdown-menu"
+                            aria-labelledby="notificationDropdown">
+                            <li class="bg-primary text-white p-3 d-flex justify-content-between align-items-center"
+                                style="border-radius: 12px 12px 0 0;">
+                                <h6 class="mb-0 fw-bold">Notifications</h6>
+                                <span class="badge bg-white text-primary rounded-pill">{{ notifications|length }}</span>
+                            </li>
+                            <div class="notification-list">
+                                {% for notification in notifications %}
+                                <li>
+                                    <div class="dropdown-item p-3 border-bottom d-flex align-items-start">
+                                        <div
+                                            class="notification-icon-circle bg-{{ notification.type }}-subtle text-{{ notification.type }} me-3">
+                                            {{ notification.icon }}
+                                        </div>
+                                        <div class="flex-grow-1 text-wrap">
+                                            <p class="mb-0 small text-dark fw-semibold">{{ notification.message }}</p>
+                                        </div>
+                                    </div>
+                                </li>
+                                {% empty %}
+                                <li class="p-5 text-center">
+                                    <div class="text-muted mb-2 fs-2">📭</div>
+                                    <p class="text-muted small mb-0">No new notifications</p>
+                                </li>
+                                {% endfor %}
+                            </div>
+                            <li class="p-2 border-top d-flex justify-content-between bg-light"
+                                style="border-radius: 0 0 12px 12px;">
+                                <a href="{% url 'notifications' %}"
+                                    class="text-primary small fw-bold text-decoration-none">View All</a>
+                                <a href="{% url 'dismiss_all_notifications' %}"
+                                    class="text-danger small fw-bold text-decoration-none">Fresh Link</a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item">
+                        <span class="nav-link text-white">Welcome, {{ user.username }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light btn-sm ms-lg-2 px-3" href="{% url 'logout' %}"
+                            style="border-radius: 8px;">Logout</a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% if user.is_authenticated and not hide_nav %}
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky">
+                    <ul class="nav flex-column">
+                        {% if user.role == 'student' %}
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'student_dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'notifications' %}">
+                                Notifications
+                                {% if notifications %}
+                                <span class="badge bg-danger rounded-pill float-end">{{ notifications|length }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'profile' %}">Student Profile</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'skills' %}">Skills</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'certifications' %}">Certifications</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'projects' %}">Projects</a>
+                        </li>
+                        {% elif user.role == 'staff' %}
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'staff_dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'profile' %}">Staff Profile</a>
+                        </li>
+                        {% endif %}
+                        {% if user.role != 'canteen' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'clubs' %}">Clubs</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'lost_items' %}">Lost Items</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-danger" href="{% url 'logout' %}">Logout</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            {% endif %}
+            <main
+                class="{% if user.is_authenticated and not hide_nav %}col-md-9 ms-sm-auto col-lg-10{% else %}col-12{% endif %} px-md-4 py-4">
+                {% block content %}{% endblock %}
+                {% block auth_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Explicitly initialize all dropdowns as a safeguard
+            var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+            var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+                return new bootstrap.Dropdown(dropdownToggleEl)
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

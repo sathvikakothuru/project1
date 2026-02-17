@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Login - Campus Connect{% endblock %}
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card glass-card shadow-sm p-4">
+                <h2 class="text-center mb-4">Login</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Login As</label>
+                        <select name="role" id="loginRole" class="form-select" required>
+                            <option value="student">Student</option>
+                            <option value="staff">Staff</option>
+                            <option value="canteen">Canteen</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" id="usernameLabel">Roll Number</label>
+                        <input type="text" name="username" id="usernameInput" class="form-control"
+                            placeholder="Enter your roll number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" id="passwordLabel">Phone Number</label>
+                        <input type="text" name="password" id="passwordInput" class="form-control"
+                            placeholder="Enter your phone number" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                    <p class="text-center mt-3">Don't have an account? <a href="{% url 'register' %}">Register here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Update form labels and placeholders based on role selection
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleSelect = document.getElementById('loginRole');
+        const usernameLabel = document.getElementById('usernameLabel');
+        const passwordLabel = document.getElementById('passwordLabel');
+        const usernameInput = document.getElementById('usernameInput');
+        const passwordInput = document.getElementById('passwordInput');
+
+        function updateFormFields() {
+            if (roleSelect.value === 'student') {
+                usernameLabel.textContent = 'Roll Number';
+                passwordLabel.textContent = 'Phone Number';
+                usernameInput.placeholder = 'Enter your roll number';
+                passwordInput.placeholder = 'Enter your phone number';
+                passwordInput.type = 'text';
+            } else {
+                usernameLabel.textContent = 'Email Address';
+                passwordLabel.textContent = 'Password';
+                usernameInput.placeholder = 'Enter your email';
+                passwordInput.placeholder = 'Enter your password';
+                passwordInput.type = 'password';
+            }
+        }
+
+        // Initial setup
+        updateFormFields();
+
+        // Listen for role changes
+        roleSelect.addEventListener('change', updateFormFields);
+    });
+</script>
+{% endblock %}

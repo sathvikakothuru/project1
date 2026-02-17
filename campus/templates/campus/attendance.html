@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Attendance - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📊 Attendance Records</h2>
+
+    <div class="card glass-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th rowspan="2" class="align-middle text-center">Date</th>
+                            <th colspan="{{ subjects|length }}" class="text-center">Periods</th>
+                            <th rowspan="2" class="align-middle text-center">Total</th>
+                            <th rowspan="2" class="align-middle text-center">Attend</th>
+                        </tr>
+                        <tr>
+                            {% for subject in subjects %}
+                            <th class="text-center">{{ forloop.counter }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in attendance_data %}
+                        <tr>
+                            <td class="text-center">{{ day.date|date:"d-m-y" }}</td>
+                            {% for status in day.periods %}
+                            <td
+                                class="text-center {% if status == 'present' %}table-success{% endif %}{% if status == 'absent' %}table-danger{% endif %}">
+                                {% if status == 'present' %}<strong>P</strong>{% endif %}
+                                {% if status == 'absent' %}<strong class="text-danger">A</strong>{% endif %}
+                                {% if not status %}-{% endif %}
+                            </td>
+                            {% endfor %}
+                            <td class="text-center"><strong>{{ day.total }}</strong></td>
+                            <td
+                                class="text-center {% if day.present < day.total %}text-danger{% else %}text-success{% endif %}">
+                                <strong>{{ day.present }}</strong>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{{ subjects|length|add:3 }}" class="text-center text-muted">
+                                No attendance records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <h6>Legend:</h6>
+                <span class="badge bg-success">P</span> Present
+                <span class="badge bg-danger ms-2">A</span> Absent
+            </div>
+
+            <div class="mt-3">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-bordered th,
+    .table-bordered td {
+        border: 2px solid #dee2e6;
+    }
+
+    .table thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

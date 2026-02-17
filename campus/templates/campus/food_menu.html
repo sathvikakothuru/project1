@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Cafeteria Menu - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-warning">🍔 Cafeteria Menu</h2>
+        <p class="text-muted">Order delicious food from our campus cafeteria</p>
+    </div>
+</div>
+
+<!-- Category Filter -->
+<div class="mb-4">
+    <div class="btn-group" role="group">
+        <a href="?category=all"
+            class="btn {% if selected_category == 'all' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+            🍽️ All Items</a>
+        <a href="?category=breakfast"
+            class="btn {% if selected_category == 'breakfast' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+            🍳 Breakfast</a>
+        <a href="?category=lunch"
+            class="btn {% if selected_category == 'lunch' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+            🍛 Lunch</a>
+        <a href="?category=snacks"
+            class="btn {% if selected_category == 'snacks' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+            🍕 Snacks</a>
+        <a href="?category=beverages"
+            class="btn {% if selected_category == 'beverages' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+            ☕ Beverages</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for item in food_items %}
+    <div class="col-md-4">
+        <div class="card glass-card h-100 shadow-sm">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}"
+                style="height: 200px; object-fit: cover;">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center"
+                style="height: 200px; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                <span class="display-1">
+                    {% if item.category == 'breakfast' %}🍳
+                    {% elif item.category == 'lunch' %}🍛
+                    {% elif item.category == 'snacks' %}🍕
+                    {% elif item.category == 'beverages' %}☕
+                    {% else %}🍽️{% endif %}
+                </span>
+            </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ item.name }}</h5>
+                    <span class="badge bg-warning text-dark">{{ item.get_category_display }}</span>
+                </div>
+                <p class="card-text text-muted small">{{ item.description }}</p>
+                <div class="mt-auto">
+                    <h4 class="text-success mb-3">₹{{ item.price }}</h4>
+                    <a href="{% url 'place_order' item.id %}" class="btn btn-warning w-100">
+                        <i class="bi bi-cart-plus"></i> Order Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h3 class="text-muted">No items available in this category.</h3>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'my_orders' %}" class="btn btn-outline-primary">View My Orders</a>
+</div>
+{% endblock %}

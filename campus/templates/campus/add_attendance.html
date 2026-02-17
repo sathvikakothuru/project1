@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-primary">📋 Mark Attendance</h2>
+        <p class="text-muted">Record attendance for a class</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card glass-card">
+            <div class="card-body">
+                <form method="post" id="attendanceForm">
+                    {% csrf_token %}
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Subject *</label>
+                            <select name="subject" class="form-select" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject }}">{{ subject }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date *</label>
+                            <input type="date" name="date" class="form-control" value="{{ today }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5>Student Attendance</h5>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-success" onclick="markAll(true)">
+                                    Mark All Present
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="markAll(false)">
+                                    Mark All Absent
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Section</th>
+                                        <th class="text-center">Present</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td><strong>{{ student.roll_number }}</strong></td>
+                                        <td>{{ student.get_full_name|default:student.username }}</td>
+                                        <td>{{ student.department }}</td>
+                                        <td>{{ student.section }}</td>
+                                        <td class="text-center">
+                                            <input type="checkbox" name="students" value="{{ student.id }}"
+                                                class="form-check-input attendance-checkbox" checked>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Submit Attendance
+                        </button>
+                        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Students
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function markAll(present) {
+        const checkboxes = document.querySelectorAll('.attendance-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = present;
+        });
+    }
+</script>
+{% endblock %}

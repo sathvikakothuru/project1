@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Register - Campus Connect{% endblock %}
+{% block auth_content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card glass-card shadow-sm p-4">
+                <h2 class="text-center mb-4">Create an Account</h2>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Profile Photo</label>
+                        <input type="file" name="photo" class="form-control" accept="image/*" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select name="role" id="roleSelect" class="form-select" required>
+                            <option value="student">Student</option>
+                            <option value="staff">Staff</option>
+                            <option value="canteen">Canteen</option>
+                        </select>
+                    </div>
+
+                    <!-- Student-specific fields (shown only for students) -->
+                    <div id="studentFields">
+                        <div class="mb-3">
+                            <label class="form-label">Roll Number</label>
+                            <input type="text" name="roll_number" id="rollNumber" class="form-control"
+                                placeholder="e.g., 2024CS001">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <select name="department" id="department" class="form-select">
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics & Communication</option>
+                                <option value="Electrical">Electrical Engineering</option>
+                                <option value="Mechanical">Mechanical Engineering</option>
+                                <option value="Civil">Civil Engineering</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" name="section" id="section" class="form-control"
+                                placeholder="e.g., A, B, C">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                    <p class="text-center mt-3">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle student-specific fields based on role selection
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleSelect = document.getElementById('roleSelect');
+        const studentFields = document.getElementById('studentFields');
+        const rollNumber = document.getElementById('rollNumber');
+        const department = document.getElementById('department');
+        const section = document.getElementById('section');
+
+        function toggleStudentFields() {
+            if (roleSelect.value === 'student') {
+                studentFields.style.display = 'block';
+                rollNumber.required = true;
+                department.required = true;
+                section.required = true;
+            } else {
+                studentFields.style.display = 'none';
+                rollNumber.required = false;
+                department.required = false;
+                section.required = false;
+            }
+        }
+
+        // Initial check
+        toggleStudentFields();
+
+        // Listen for changes
+        roleSelect.addEventListener('change', toggleStudentFields);
+    });
+</script>
+{% endblock %}

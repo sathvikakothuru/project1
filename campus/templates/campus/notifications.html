@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'student_dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold text-primary mb-0">Your Notifications</h2>
+            <span class="badge bg-primary rounded-pill px-3 py-2">{{ notifications|length }} Active Alerts</span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card glass-card">
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush" id="notification-page-list">
+                    {% for notification in notifications %}
+                    <div class="list-group-item p-4 border-bottom-0 mb-2 notification-item animate-fade-in"
+                        style="border-left: 5px solid var(--{{ notification.type }}-color);">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="notification-icon-large bg-{{ notification.type }}-subtle text-{{ notification.type }} me-4">
+                                {{ notification.icon }}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h5 class="mb-0 fw-bold">{{ notification.type|title }} Alert</h5>
+                                    <small class="text-muted">
+                                        {% if notification.created_at %}
+                                        {{ notification.created_at|timesince }} ago
+                                        {% else %}
+                                        Today
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <p class="mb-0 text-dark fs-5">{{ notification.message }}</p>
+                            </div>
+                            <div class="ms-3">
+                                <a href="{% url 'dismiss_notification' %}?{% if notification.id %}id={{ notification.id }}{% else %}message={{ notification.message|urlencode }}{% endif %}"
+                                    class="btn btn-outline-light btn-sm text-muted rounded-circle" title="Dismiss">×</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <div class="display-1 text-muted mb-4">📭</div>
+                        <h3 class="text-muted">All caught up!</h3>
+                        <p class="text-secondary pb-4">You don't have any new notifications at the moment.</p>
+                        <a href="{% url 'student_dashboard' %}" class="btn btn-primary px-4 py-2"
+                            style="border-radius: 25px;">Back to Dashboard</a>
+                    </div>
+                    {% endfor %}
+                    {% if notifications %}
+                    <div class="p-4 text-center">
+                        <a href="{% url 'dismiss_all_notifications' %}" class="btn btn-outline-danger btn-sm px-4 py-2"
+                            style="border-radius: 20px;">Fresh Link</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .notification-item {
+        background: transparent;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        margin: 10px;
+    }
+
+    .notification-item:hover {
+        background: rgba(255, 255, 255, 0.4);
+        transform: translateX(5px);
+    }
+
+    .notification-icon-large {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+    }
+
+    .bg-danger-subtle {
+        background-color: rgba(231, 74, 59, 0.1);
+    }
+
+    .bg-info-subtle {
+        background-color: rgba(54, 185, 204, 0.1);
+    }
+
+    .bg-warning-subtle {
+        background-color: rgba(246, 194, 62, 0.1);
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Register for {{ event.title }} - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card glass-card shadow-sm p-4">
+                <h2 class="text-center mb-4">Event Registration</h2>
+
+                <!-- Event Details -->
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h4 class="text-primary">{{ event.title }}</h4>
+                        <p class="mb-2"><strong>📅 Date:</strong> {{ event.event_date|date:"M d, Y" }}</p>
+                        <p class="mb-2"><strong>🕒 Time:</strong> {{ event.start_time|time:"g:i A" }}</p>
+                        <p class="mb-2"><strong>📍 Location:</strong> {{ event.location }}</p>
+                        <p class="mb-0"><strong>👥 Organizer:</strong> {{ event.organizer }}</p>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <h5 class="mb-3">Student Information</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Student Name</label>
+                            <input type="text" class="form-control" value="{{ user.first_name }} {{ user.last_name }}"
+                                readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" value="{{ user.roll_number }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control" value="{{ user.department }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" class="form-control" value="{{ user.section }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" value="{{ user.phone_number }}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">Payment Information</h5>
+
+                    <div class="alert alert-info">
+                        <h6 class="mb-2"><strong>Registration Fee: ₹{{ event.registration_fee }}</strong></h6>
+                        <p class="mb-2"><strong>Payment Method:</strong> UPI / Phone Pay / Google Pay</p>
+                        <p class="mb-0"><strong>Organizer's Phone Number:</strong> <span
+                                class="badge bg-primary fs-6">{{ event.organizer_phone }}</span></p>
+                        <small class="text-muted">Please pay the registration fee to the organizer's number and upload
+                            the payment screenshot below.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Upload Payment Screenshot <span class="text-danger">*</span></label>
+                        <input type="file" name="payment_screenshot" class="form-control" accept="image/*" required>
+                        <small class="text-muted">Please upload a clear screenshot of your payment confirmation.</small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Submit Registration</button>
+                        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
