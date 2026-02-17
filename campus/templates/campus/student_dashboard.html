@@ -58,9 +58,6 @@
 
 </div>
 
-
-
-
 <!-- Projects Portfolio Section -->
 <div class="row mt-5">
     <div class="col-12">
@@ -166,5 +163,55 @@
         <p class="text-muted">No upcoming events at the moment. Check back soon!</p>
     </div>
     {% endfor %}
+</div>
+
+<!-- Recent Food Orders Section -->
+<div class="row mt-5 mb-5">
+    <div class="col-md-12 mb-3">
+        <h3 class="text-primary">🍔 Recent Food Orders</h3>
+        <p class="text-muted">Track your recent orders and Transaction IDs for verification.</p>
+    </div>
+    <div class="col-12">
+        <div class="card glass-card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Token</th>
+                            <th>Item</th>
+                            <th>Total</th>
+                            <th>Transaction ID</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td class="fw-bold">#{{ order.token_number }}</td>
+                            <td>{{ order.food_item.name }} (x{{ order.quantity }})</td>
+                            <td class="text-success fw-bold">₹{{ order.total_price }}</td>
+                            <td><code class="text-dark">{{ order.transaction_id }}</code></td>
+                            <td>
+                                <span class="badge rounded-pill bg-info-subtle text-info">
+                                    {{ order.status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No recent orders. Order some snacks! 🍕
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if recent_orders %}
+            <div class="card-footer bg-transparent text-center border-0">
+                <a href="{% url 'my_orders' %}" class="btn btn-link btn-sm text-decoration-none">View All My Orders</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

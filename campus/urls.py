@@ -48,4 +48,10 @@ urlpatterns = [
     path('staff/timetable/add/', views.add_staff_timetable, name='add_staff_timetable'),
     path('staff/timetable/edit/<int:id>/', views.edit_staff_timetable, name='edit_staff_timetable'),
     path('staff/timetable/delete/<int:id>/', views.delete_staff_timetable, name='delete_staff_timetable'),
+    
+    # Canteen Menu Management
+    path('canteen/food/add/', views.add_food_item, name='add_food_item'),
+    path('canteen/food/edit/<int:item_id>/', views.edit_food_item, name='edit_food_item'),
+    path('canteen/food/delete/<int:item_id>/', views.delete_food_item, name='delete_food_item'),
+    path('canteen/food/toggle-availability/<int:item_id>/', views.toggle_food_availability, name='toggle_food_availability'),
 ]

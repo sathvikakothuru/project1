@@ -150,6 +150,7 @@ class FoodOrder(models.Model):
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     payment_method = models.CharField(max_length=10, choices=PAYMENT_METHOD_CHOICES, default='upi')
+    transaction_id = models.CharField(max_length=100, default='', blank=True, null=True, help_text="UPI Transaction ID")
     token_number = models.IntegerField(blank=True, null=True)
     order_date = models.DateTimeField(auto_now_add=True)
     

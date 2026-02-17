@@ -135,13 +135,16 @@ def student_dashboard(request):
             return redirect('canteen_dashboard')
     
     from datetime import date
-    from campus.models import Event, Project
+    from campus.models import Event, Project, FoodOrder
     
     # Upcoming events (today and future)
     upcoming_events = Event.objects.filter(event_date__gte=date.today())[:6]
 
     # Content for the new projects section
     recent_projects = Project.objects.filter(user=request.user).order_by('-date_created')[:3]
+
+    # Recent food orders for verification
+    recent_orders = FoodOrder.objects.filter(user=request.user).order_by('-order_date')[:3]
     
     # All marks for the history section
     all_marks = Mark.objects.filter(student=request.user).order_by('-date')
@@ -151,6 +154,7 @@ def student_dashboard(request):
         'upcoming_events': upcoming_events,
         'recent_projects': recent_projects,
         'all_marks': all_marks,
+        'recent_orders': recent_orders,
     }
     return render(request, 'campus/student_dashboard.html', context)
 
@@ -219,7 +223,7 @@ def staff_dashboard(request):
             return redirect('canteen_dashboard')
             
     from datetime import date
-    from .models import StaffTimetable
+    from .models import StaffTimetable, Event, FoodOrder
     
     # Auto-populate for existing staff if they have no entries
     if not StaffTimetable.objects.filter(staff=request.user).exists():
@@ -239,11 +243,17 @@ def staff_dashboard(request):
     # Get upcoming events (today and future)
     upcoming_events = Event.objects.filter(event_date__gte=date.today())[:6]
     
+    # Recent food orders for verification
+    recent_orders = FoodOrder.objects.filter(user=request.user).order_by('-order_date')[:3]
+    
     context = {
         'user': request.user,
         'upcoming_events': upcoming_events,
+        'recent_orders': recent_orders,
     }
     return render(request, 'campus/staff_dashboard.html', context)
+
+from .forms import FoodItemForm
 
 @login_required
 @never_cache
@@ -257,12 +267,26 @@ def canteen_dashboard(request):
     ongoing_orders = FoodOrder.objects.filter(status__in=['pending', 'accepted', 'preparing', 'ready']).order_by('-order_date')
     previous_orders = FoodOrder.objects.filter(status='delivered').order_by('-order_date')
     
+    # Food Menu for Canteen Staff
+    categories = FoodItem.CATEGORY_CHOICES
+    selected_category = request.GET.get('category', 'all')
+    active_tab = request.GET.get('tab', 'ongoing')
+    
+    if selected_category == 'all':
+        food_items = FoodItem.objects.all().order_by('category', 'name')
+    else:
+        food_items = FoodItem.objects.filter(category=selected_category).order_by('name')
     
     return render(request, 'campus/canteen_dashboard.html', {
         'ongoing_orders': ongoing_orders,
         'previous_orders': previous_orders,
+        'food_items': food_items,
+        'categories': categories,
+        'selected_category': selected_category,
+        'active_tab': active_tab,
         'title': 'Canteen Dashboard'
     })
+
 
 @login_required
 def canteen_previous_orders(request):
@@ -552,9 +576,9 @@ def food_menu(request):
     selected_category = request.GET.get('category', 'all')
     
     if selected_category == 'all':
-        food_items = FoodItem.objects.filter(available=True)
+        food_items = FoodItem.objects.all()
     else:
-        food_items = FoodItem.objects.filter(category=selected_category, available=True)
+        food_items = FoodItem.objects.filter(category=selected_category)
     
     return render(request, 'campus/food_menu.html', {
         'food_items': food_items,
@@ -566,9 +590,20 @@ def food_menu(request):
 def place_order(request, food_id):
     food_item = get_object_or_404(FoodItem, id=food_id)
     
+    # Backend check for availability
+    if not food_item.available:
+        messages.error(request, f"Sorry, {food_item.name} is currently not available for ordering.")
+        return redirect('food_menu')
+
     if request.method == 'POST':
         quantity = int(request.POST.get('quantity', 1))
         payment_method = request.POST.get('payment_method', 'upi')
+        transaction_id = request.POST.get('transaction_id')
+
+        if not transaction_id:
+            messages.error(request, "UPI Transaction ID is required to place an order.")
+            return render(request, 'campus/place_order.html', {'food_item': food_item})
+
         total = food_item.price * quantity
         
         # Generate Globally Unique Token Number
@@ -587,6 +622,7 @@ def place_order(request, food_id):
             quantity=quantity,
             total_price=total,
             payment_method=payment_method,
+            transaction_id=transaction_id,
             token_number=token_number
         )
         
@@ -1173,3 +1209,69 @@ def delete_staff_timetable(request, id):
     
     messages.success(request, 'Timetable entry deleted successfully!')
     return redirect('staff_timetable')
+
+@login_required
+def add_food_item(request):
+    if request.user.role != 'canteen':
+        return redirect('landing')
+    
+    if request.method == 'POST':
+        form = FoodItemForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "New food item added successfully!")
+            return redirect('canteen_dashboard')
+    else:
+        form = FoodItemForm()
+    
+    return render(request, 'campus/add_food_item.html', {
+        'form': form,
+        'title': 'Add New Food Item'
+    })
+
+@login_required
+def edit_food_item(request, item_id):
+    if request.user.role != 'canteen':
+        return redirect('landing')
+    
+    item = get_object_or_404(FoodItem, id=item_id)
+    if request.method == 'POST':
+        form = FoodItemForm(request.POST, request.FILES, instance=item)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"{item.name} updated successfully!")
+            return redirect('canteen_dashboard')
+    else:
+        form = FoodItemForm(instance=item)
+    
+    return render(request, 'campus/add_food_item.html', {
+        'form': form,
+        'item': item,
+        'title': f'Edit {item.name}'
+    })
+
+@login_required
+def delete_food_item(request, item_id):
+    if request.user.role != 'canteen':
+        return redirect('landing')
+    
+    if request.method == 'POST':
+        item = get_object_or_404(FoodItem, id=item_id)
+        item.delete()
+        messages.success(request, "Food item removed from menu.")
+    
+    return redirect('canteen_dashboard')
+
+@login_required
+def toggle_food_availability(request, item_id):
+    if request.user.role != 'canteen':
+        return redirect('landing')
+    
+    item = get_object_or_404(FoodItem, id=item_id)
+    item.available = not item.available
+    item.save()
+    
+    status = "Available" if item.available else "Unavailable"
+    messages.info(request, f"{item.name} is now {status}.")
+    
+    return redirect('canteen_dashboard')

@@ -65,6 +65,11 @@
                     <h5 class="text-success mb-0">₹{{ order.total_price }}</h5>
                 </div>
 
+                <div class="mb-3 p-2 bg-light rounded border">
+                    <small class="text-muted d-block">UPI Transaction ID:</small>
+                    <code class="text-dark fw-bold">{{ order.transaction_id }}</code>
+                </div>
+
                 <div class="text-muted small mt-2">
                     <i class="bi bi-clock"></i> {{ order.order_date|date:"M d, Y - h:i A" }}
                 </div>
